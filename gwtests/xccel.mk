@@ -13,7 +13,7 @@ SRCDIR = $(abspath ../generated/$(HWMODULENAME))
 
 TARGETS=matmul braggnn_conv braggnn_fc braggnn_nlb1x1 braggnn_nlb_core braggnn_inference braggnn_inference_opt braggnn_batch
 
-.DEFAULT_GOAL := matmul
+.DEFAULT_GOAL := braggnn_inference
 
 # compile the Verilated model in parallel
 BUILD_ARGS ?= -j$(shell nproc)
