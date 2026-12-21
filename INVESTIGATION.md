@@ -61,42 +61,41 @@ $$
 - $BW_{Config}=\dfrac{16}{3\cdot3}\approx 1.77\ \text{bytes/cycle}$
   - From the paper, assume 3 configuration instructions consuming 3 cycles per instruction
 
-- $I_{OC}=\dfrac{524{,}288}{77}\approx6{,}809\ \text{ops/bytes}$
-  - Table 1 shows each bit per configuration field. 77 byte is the sum of each field.
-  - Configuration field depends on operation and matrices' size
+- $I_{OC}=\dfrac{4{,}198{,}872}{2{,}496}\approx1{,}682\ \text{ops/bytes}$
+  - Configuration bytes are counted as (number of RoCC instructions issued) x 16 byte, measured on Spike
 
 - $BW_{Memory}=16\ \text{bytes/cycle}$
   - `dma_buswidth=128` from Gemmini source
 
 - $I_{Operational}=\text{ops/byte (input+weight+bias+output)}$
 
-- E.g., $P_{Attainable,\ Seq.} = \dfrac{1}{\dfrac{1}{512}+\dfrac{1}{12052}}\approx 491\ \text{ops/cycle}$
+- E.g., $P_{Attainable,\ Seq.} = \dfrac{1}{\dfrac{1}{512}+\dfrac{1}{2991}}\approx 437\ \text{ops/cycle}$
   - In case of removing memory access
   - Compute-bound
 - Don't care of activation including ReLU
-- Cycles (whole program, not per-kernel): 1068
-- Time @ 1.5GHz (us): 0.71
+- Cycles (whole program, not per-kernel): 9,605
+- Time @ 1.5GHz (us): 6.40
 
 This table shows BraggNN per-kernel analysis taking memory access into account.
 
 | Kernel (input, weight, feature) | Ops | $I_{Operational}$ | $BW_{Mem}\times I_{Op}$ | $I_{OC}$ | $BW_{Config}\times I_{OC}$ | Bound | $P_{Attainable,Seq.}$ | Cycles | Time @ 1.5GHz (μs) |
 |---|---:|---:|---:|---:|---:|---|---:|---:|---:|
-| conv1 (11x11x1, 3x3x1, 64) | 93,312 | 15.204823 | 243.277171 | 833.142857 | 1481.142857 | Memory | 208.956193 | 447 | 0.30 |
-| theta (9x9x64, 1x1x64, 32) | 331,776 | 33.337621 | 533.401929 | 2962.285714 | 5266.285714 | Compute | 466.632911 | 711 | 0.47 |
-| phi (9x9x64, 1x1x64, 32) | 331,776 | 33.337621 | 533.401929 | 2962.285714 | 5266.285714 | Compute | 466.632911 | 711 | 0.47 |
-| g (9x9x64, 1x1x64, 32) | 331,776 | 33.337621 | 533.401929 | 2962.285714 | 5266.285714 | Compute | 466.632911 | 711 | 0.47 |
-| matmul-θφ (81x32, 32x81) | 331,776 | 28.248276 | 451.972414 | 1728.000000 | 3072.000000 | Memory | 394.004008 | 842 | 0.56 |
-| matmul-g (81x81, 81x32) | 419,904 | 35.751724 | 572.027586 | 4374.000000 | 7776.000000 | Compute | 480.370656 | 874 | 0.58 |
-| conv-nlb (9x9x32, 1x1x32, 64) | 331,776 | 12.536880 | 200.590085 | 2962.285714 | 5266.285714 | Memory | 193.230052 | 1,717 | 1.14 |
-| resadd (9x9x64, 9x9x64) | 10,368 | 0.666667 | 10.666667 | 64.800000 | 115.200000 | Memory | 9.762712 | 1062 | 0.71 |
-| conv2 (9x9x64, 3x3x64, 32) | 1,806,336 | 71.362832 | 1141.805310 | 16128.000000 | 28672.000000 | Compute | 503.017544 | 3,591 | 2.40 |
-| conv3 (7x7x32, 3x3x32, 8) | 115,200 | 28.070175 | 449.122807 | 1028.571429 | 1828.571429 | Memory | 360.563380 | 320 | 0.21 |
-| fc1 (200, 200x16, 16) | 6,400 | 1.839080 | 29.425287 | 66.666667 | 118.518519 | Memory | 23.572744 | 272 | 0.18 |
-| fc2 (16, 16x8, 8) | 256 | 1.391304 | 22.260870 | 2.666667 | 4.740741 | Configuration | 3.908397 | 66 | 0.044 |
-| fc3 (8, 8x4, 4) | 64 | 1.066667 | 17.066667 | 0.666667 | 1.185185 | Configuration | 1.108225 | 58 | 0.039 |
-| fc4 (4, 4x2, 2) | 16 | 0.727273 | 11.636364 | 0.166667 | 0.296296 | Configuration | 0.288939 | 55 | 0.037 |
-| output (2, 2x2, 2) | 8 | 0.500000 | 8.000000 | 0.083333 | 0.148148 | Configuration | 0.145455 | 55 | 0.037 |
-| **Total** | | | | | | | | **11,492** | **7.65 (μs)** |
+| conv1 (11x11x1, 3x3x1, 64) | 93,312 | 15.204823 | 243.277171 | 648.000000 | 1152.000000 | Memory | 200.859949 | 465 | 0.31 |
+| theta (9x9x64, 1x1x64, 32) | 331,776 | 33.337621 | 533.401929 | 2304.000000 | 4096.000000 | Compute | 455.111111 | 729 | 0.49 |
+| phi (9x9x64, 1x1x64, 32) | 331,776 | 33.337621 | 533.401929 | 2304.000000 | 4096.000000 | Compute | 455.111111 | 729 | 0.49 |
+| g (9x9x64, 1x1x64, 32) | 331,776 | 33.337621 | 533.401929 | 2304.000000 | 4096.000000 | Compute | 455.111111 | 729 | 0.49 |
+| matmul-θφ (81x32, 32x81) | 419,904 | 35.751724 | 572.027586 | 1543.764706 | 2744.470588 | Compute | 431.500578 | 973 | 0.65 |
+| matmul-g (81x81, 81x32) | 419,904 | 35.751724 | 572.027586 | 2385.818182 | 4241.454545 | Compute | 456.851897 | 919 | 0.61 |
+| conv-nlb (9x9x32, 1x1x32, 64) | 331,776 | 32.914286 | 526.628571 | 2304.000000 | 4096.000000 | Compute | 455.111111 | 729 | 0.49 |
+| resadd (9x9x64, 9x9x64) | 10,368 | 0.666667 | 10.666667 | 64.800000 | 115.200000 | Memory | 9.762712 | 1,062 | 0.71 |
+| conv2 (9x9x64, 3x3x64, 32) | 1,806,336 | 71.362832 | 1141.805310 | 12544.000000 | 22300.444444 | Compute | 500.508728 | 3,609 | 2.41 |
+| conv3 (7x7x32, 3x3x32, 8) | 115,200 | 28.070175 | 449.122807 | 800.000000 | 1422.222222 | Memory | 341.333333 | 338 | 0.23 |
+| fc1 (200, 200x16, 16) | 6,400 | 1.839080 | 29.425287 | 36.363636 | 64.646465 | Memory | 20.221169 | 317 | 0.21 |
+| fc2 (16, 16x8, 8) | 256 | 1.391304 | 22.260870 | 1.454545 | 2.585859 | Configuration | 2.316742 | 111 | 0.074 |
+| fc3 (8, 8x4, 4) | 64 | 1.066667 | 17.066667 | 0.363636 | 0.646465 | Configuration | 0.622871 | 103 | 0.069 |
+| fc4 (4, 4x2, 2) | 16 | 0.727273 | 11.636364 | 0.090909 | 0.161616 | Configuration | 0.159402 | 100 | 0.067 |
+| output (2, 2x2, 2) | 8 | 0.500000 | 8.000000 | 0.045455 | 0.080808 | Configuration | 0.080000 | 100 | 0.067 |
+| **Total** | **4198872** | | | | | | | **11,013** | **7.34 (μs)** |
 
 The figure shows BraggNN per-kernel data size.
 
@@ -107,13 +106,13 @@ This table shows PtychoNN per-kernel analysis with memory access.
 
 | Kernel (input, weight, feature) | Ops | $I_{Operational}$ | $BW_{Mem}\times I_{Op}$ | $I_{OC}$ | $BW_{Config}\times I_{OC}$ | Bound | $P_{Attainable,Seq.}$ | Cycles | Time @ 1.5GHz (μs) |
 |---|---:|---:|---:|---:|---:|---|---:|---:|---:|
-| enc.conv1 (64x64x1, 3x3x1, 32) | 2,359,296 | 17.400991 | 278.415860 | 30640.207792 | 54471.480519 | Memory | 277.000051 | 8,517 | 5.68 |
-| enc.conv2 (64x64x32, 3x3x32, 32) | 75,497,472 | 278.087694 | 4449.403112 | 980486.649351 | 1743087.376623 | Compute | 511.849654 | 147,499 | 98.3 |
-| enc.conv3 (32x32x32, 3x3x32, 64) | 37,748,736 | 322.660832 | 5162.573304 | 490243.324675 | 871543.688312 | Compute | 511.699395 | 73,771 | 49.2 |
-| enc.conv4 (32x32x64, 3x3x64, 64) | 75,497,472 | 448.876712 | 7182.027397 | 980486.649351 | 1743087.376623 | Compute | 511.849654 | 147,499 | 98.3 |
-| enc.conv5 (16x16x64, 3x3x64, 128) | 37,748,736 | 305.925311 | 4894.804979 | 490243.324675 | 871543.688312 | Compute | 511.699395 | 73,771 | 49.2 |
-| enc.conv6 (16x16x128, 3x3x128, 128) | 75,497,472 | 353.611511 | 5657.784173 | 980486.649351 | 1743087.376623 | Compute | 511.849654 | 147,499 | 98.3 |
-| **Total** | | | | | | | | **598,556** | **399.98 (μs)** |
+| enc.conv1 (64x64x1, 3x3x1, 32) | 2,359,296 | 17.400991 | 278.415860 | 1152.000000 | 2048.000000 | Memory | 245.096198 | 9,626 | 6.42 |
+| enc.conv2 (64x64x32, 3x3x32, 32) | 75,497,472 | 278.087694 | 4449.403112 | 33229.521127 | 59074.704225 | Compute | 507.600629 | 148,734 | 99.2 |
+| enc.conv3 (32x32x32, 3x3x32, 64) | 37,748,736 | 322.660832 | 5162.573304 | 20695.578947 | 36792.140351 | Compute | 504.972791 | 74,754 | 49.8 |
+| enc.conv4 (32x32x64, 3x3x64, 64) | 75,497,472 | 448.876712 | 7182.027397 | 54867.348837 | 97541.953488 | Compute | 509.326533 | 148,230 | 98.8 |
+| enc.conv5 (16x16x64, 3x3x64, 128) | 37,748,736 | 305.925311 | 4894.804979 | 78643.200000 | 139810.133333 | Compute | 510.131841 | 73,998 | 49.3 |
+| enc.conv6 (16x16x128, 3x3x128, 128) | 75,497,472 | 353.611511 | 5657.784173 | 81355.034483 | 144631.172414 | Compute | 510.193894 | 147,978 | 98.7 |
+| **Total** | | | | | | | | **603,320** | **402.21 (μs)** |
 
 ### Bottleneck Analysis
 
@@ -153,7 +152,7 @@ We analyzed bottlenecks on actual BraggNN implementation using hardware counters
 - PtychoNN encoder takes 785,998 average clock cycles over 10 inference on FireSim baremetal environment (524 us @ 1.5 GHz).
 - Added the data path from the accumulator to the Scratchpad in `gemmini_mvout_spad`
 
-### Discussin
+### Discussion
 
 - The stall at Scratchpad feeding operands to the mesh dominates the large portion of cycles.
 - The sum of all `exe_active` in the hardware counters table is 17,067, minimum cycles when we eliminate all memory-bound cycles but don't change compute units and tiling strategies.

@@ -4,33 +4,37 @@ BW_MEM    = 16.0                  # memory bandwidth, bytes/cycle
 FREQ      = 1.5e9                 # clock frequency, Hz (assumes 1.5 GHz)
 
 # ---------- BraggNN base data: (name, shape, ops, mem_bytes, config_bytes) ----------
+# config_bytes = (number of RoCC instructions issued by braggnn_tune.c) x 16 B,
+# counted on Spike (config_* + loop_* config + loop issue).
 braggnn_kernels = [
-    ('conv1',    '11x11x1, 3x3x1, 64',   93312,      6137,      112),
-    ('theta',    '9x9x64, 1x1x64, 32',   331776,     9952,      112),
-    ('phi',      '9x9x64, 1x1x64, 32',   331776,     9952,      112),
-    ('g',        '9x9x64, 1x1x64, 32',   331776,     9952,      112),
-    ('matmul-θφ','81x32, 32x81',         331776,     11745,     192),  # TODO: check source code
-    ('matmul-g', '81x81, 81x32',         419904,     11745,     96),
-    ('conv-nlb', '9x9x32, 1x1x32, 64',   331776,     26464,     112),
+    ('conv1',    '11x11x1, 3x3x1, 64',   93312,      6137,      144),
+    ('theta',    '9x9x64, 1x1x64, 32',   331776,     9952,      144),
+    ('phi',      '9x9x64, 1x1x64, 32',   331776,     9952,      144),
+    ('g',        '9x9x64, 1x1x64, 32',   331776,     9952,      144),
+    ('matmul-θφ','81x32, 32x81',         419904,     11745,     272),  # tiled into 2 loop_ws
+    ('matmul-g', '81x81, 81x32',         419904,     11745,     176),
+    ('conv-nlb', '9x9x32, 1x1x32, 64',   331776,     10080,     144),
     ('resadd',   '9x9x64, 9x9x64',       10368,      15552,     160),
-    ('conv2',    '9x9x64, 3x3x64, 32',   1806336,    25312,     112),
-    ('conv3',    '7x7x32, 3x3x32, 8',    115200,     4104,      112),
-    ('fc1',      '200, 200x16, 16',      6400,       3480,      96),
-    ('fc2',      '16, 16x8, 8',          256,        184,       96),
-    ('fc3',      '8, 8x4, 4',            64,         60,        96),
-    ('fc4',      '4, 4x2, 2',            16,         22,        96),
-    ('output',   '2, 2x2, 2',            8,          16,        96),
+    ('conv2',    '9x9x64, 3x3x64, 32',   1806336,    25312,     144),
+    ('conv3',    '7x7x32, 3x3x32, 8',    115200,     4104,      144),
+    ('fc1',      '200, 200x16, 16',      6400,       3480,      176),
+    ('fc2',      '16, 16x8, 8',          256,        184,       176),
+    ('fc3',      '8, 8x4, 4',            64,         60,        176),
+    ('fc4',      '4, 4x2, 2',            16,         22,        176),
+    ('output',   '2, 2x2, 2',            8,          16,        176),
 ]
 
 # ---------- PtychoNN base data: derived from conv layer shapes ----------
 ptychonn_layers = [
-    # name,          in_ch, out_ch, H,  W
-    ('enc.conv1',    1,     32,     64, 64),
-    ('enc.conv2',    32,    32,     64, 64),
-    ('enc.conv3',    32,    64,     32, 32),
-    ('enc.conv4',    64,    64,     32, 32),
-    ('enc.conv5',    64,    128,    16, 16),
-    ('enc.conv6',    128,   128,    16, 16),
+    # config_bytes = (number of RoCC instructions issued by ptychonn.c) x 16 B,
+    # counted on Spike; tiled_conv_auto issues multiple loop_conv_ws per layer.
+    # name,          in_ch, out_ch, H,  W,  config_bytes
+    ('enc.conv1',    1,     32,     64, 64, 2048),
+    ('enc.conv2',    32,    32,     64, 64, 2272),
+    ('enc.conv3',    32,    64,     32, 32, 1824),
+    ('enc.conv4',    64,    64,     32, 32, 1376),
+    ('enc.conv5',    64,    128,    16, 16, 480),
+    ('enc.conv6',    128,   128,    16, 16, 928),
     #('dec1.conv7',   128,   128,    8,  8),
     #('dec1.conv8',   128,   128,    8,  8),
     #('dec1.conv9',   128,   64,     16, 16),
@@ -40,7 +44,6 @@ ptychonn_layers = [
     #('dec1.conv13',  64,    1,      64, 64),
 ]
 k = 3
-CFG_BYTES = 77.0
 
 
 def build_braggnn_table1():
@@ -54,13 +57,13 @@ def build_braggnn_table1():
 
 def build_ptychonn_table1():
     table1 = []
-    for name, cin, cout, h, w in ptychonn_layers:
+    for name, cin, cout, h, w, cfg_b in ptychonn_layers:
         ops = 2 * k * k * cin * cout * h * w
         mem_b = (cin*h*w) + (k*k*cin*cout) + (4*cout) + (cout*h*w)
         shape = f'{h}x{w}x{cin}, {k}x{k}x{cin}, {cout}'
         i_op = ops / mem_b
-        i_oc = ops / CFG_BYTES
-        table1.append((name, shape, ops, mem_b, CFG_BYTES, i_op, i_oc))
+        i_oc = ops / cfg_b
+        table1.append((name, shape, ops, mem_b, cfg_b, i_op, i_oc))
     return table1
 
 
