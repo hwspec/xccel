@@ -1,0 +1,6 @@
+<testsuites name="results">
+  <testsuite name="all" package="all">
+    <property name="random_seed" value="1797585792" />
+    <testcase name="tb_braggnn_inference_opt" classname="tb_braggnn_inference_opt" file="/nfs/homes/hoku/xccel/gwtests/tb_braggnn_inference_opt.py" lineno="18" time="56.6914701461792" sim_time_ns="2835360.001" ratio_time="50013.87322800083" />
+  </testsuite>
+</testsuites>

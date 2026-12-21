@@ -8,13 +8,15 @@ val scalatestVersion = "3.2.19"
 object `package` extends SbtModule {
   def scalaVersion = "2.13.18"
 
-  def axiUtilsSources = Task.Sources(moduleDir / "garageworks" / "src" / "main" / "scala")
-
-  def sources = Task {
-    super.sources() ++ axiUtilsSources()
+  // garageworks is a SNAPSHOT on Sonatype Central's snapshot repository
+  def repositoriesTask = Task.Anon {
+    super.repositoriesTask() ++ Seq(
+      coursier.maven.MavenRepository("https://central.sonatype.com/repository/maven-snapshots/")
+    )
   }
 
   def mvnDeps = Seq(
+    mvn"io.github.hwspec::garageworks:0.4.0-SNAPSHOT",
     mvn"org.chipsalliance::chisel:$chiselVersion",
   )
 

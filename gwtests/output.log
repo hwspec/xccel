@@ -1,0 +1,14 @@
+Cocotb Test Initialized!
+
+program (banked Accumulator read, 8 softmax stats, 9 arrays, critical order): 734 words, 2124 cycles, usage {'wb_rows': 864, 'ab_rows': 1050, 'requant_sets': 17}
+patch 0: cycles=2124 pred=[58, 70] err=(0.344, 0.636) px
+patch 1: cycles=2124 pred=[69, 61] err=(0.278, 0.086) px
+patch 2: cycles=2124 pred=[72, 67] err=(0.466, 0.097) px
+patch 3: cycles=2124 pred=[68, 70] err=(0.022, 0.354) px
+patch 4: cycles=2124 pred=[72, 65] err=(0.276, 0.306) px
+patch 5: cycles=2124 pred=[55, 59] err=(0.691, 0.034) px
+patch 6: cycles=2124 pred=[68, 61] err=(0.026, 0.014) px
+patch 7: cycles=2124 pred=[58, 63] err=(0.001, 0.109) px
+patch 8: cycles=2124 pred=[63, 60] err=(0.044, 0.075) px
+patch 9: cycles=2124 pred=[67, 63] err=(0.039, 0.061) px
+avg error: (0.219, 0.177) px (tolerance 0.5) PASS

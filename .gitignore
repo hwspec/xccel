@@ -11,3 +11,12 @@ generated/
 gwtests/sim_build*
 gwtests/fpga_tb_*.py
 gwtests/fpga_xccel_bridge.py
+.gwlock
+.gwstatus
+.gwstage-results.json
+aved-compile.log
+AVED-gw/
+.gwlogs/
+project/
+target/
+main.py

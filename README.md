@@ -11,7 +11,8 @@ It does not have any caches, reservation station, and arbiters inside the accele
 ## Usage
 
 ```bash
-./gwscript.py
+pip install garageworks numpy   # provides gwscript
+gwscript
 ```
 ## Compute Unit
 

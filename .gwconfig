@@ -1,4 +1,4 @@
-name=AxiXccelOpt9x32T
-package=xccel
+chiseltop=xccel.AxiXccelOpt9x32T
+testdir=gwtests
 tests=braggnn_inference_opt
-fpgatest=false
+aved.bdf=01:00.0
